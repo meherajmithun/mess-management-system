@@ -1,0 +1,51 @@
+.month-picker { display: grid; gap: 6px; min-width: 190px; color: var(--muted); font-size: 11px; font-weight: 750; }
+.month-picker select { font-size: 13px; }
+.month-board .notice { margin: 0 0 18px; padding: 12px 15px; border: 1px solid #dfe2ed; border-left: 3px solid var(--violet); border-radius: 8px; background: #fff; color: var(--ink); font-size: 13px; line-height: 1.5; }
+.month-board .notice.success { border-color: #cce9da; border-left-color: var(--mint); color: #22664e; background: #ebf8f2; }
+.month-board .notice.failure { border-color: #efcdd2; border-left-color: #ba4f5b; color: #923d47; background: #fff2f3; }
+.month-board .notice code { display: inline-block; margin: 5px 0; overflow-wrap: anywhere; font-size: 13px; }
+.board-list { margin-bottom: 18px; border-top: 1px solid #edf0f5; border-bottom: 1px solid #edf0f5; }
+.board-row { display: flex; justify-content: space-between; align-items: center; gap: 18px; min-width: 0; padding: 16px 0; border-bottom: 1px solid #edf0f5; font-size: 14px; }
+.board-row:last-child { border-bottom: 0; }
+.board-row > div:first-child { min-width: 0; }
+.board-row strong { color: var(--ink); font-weight: 750; }
+.board-row small { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.board-row details { margin-top: 10px; color: var(--indigo); font-size: 12px; }
+.board-row summary { cursor: pointer; font-weight: 750; }
+.board-row details p { margin: 8px 0 0; }
+.board-form { display: grid; gap: 17px; }
+.board-form label, .vacancy-fields label, .meal-entry label { display: grid; gap: 6px; color: #444b61; font-size: 12px; font-weight: 750; }
+.board-form > .primary { justify-self: start; }
+.board-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.vacancy-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; padding: 16px; border: 1px solid #dad9f1; border-radius: 9px; background: #f8f7ff; }
+.vacancy-fields p { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+.member-checks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 9px; }
+.member-checks legend { padding: 0 6px; color: var(--muted); font-size: 11px; font-weight: 750; }
+.member-checks label { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.member-checks input { width: 16px; min-height: 16px; accent-color: var(--indigo); }
+.meal-entry-list { display: grid; gap: 4px; }
+.meal-settings { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; margin-bottom: 17px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.meal-settings .primary { align-self: end; white-space: nowrap; }
+.daily-entry { margin-top: 15px; }
+.meal-entry { display: grid; grid-template-columns: minmax(110px, 1fr) repeat(3, minmax(80px, .75fr)) auto; align-items: end; gap: 11px; padding: 13px 0; border-top: 1px solid #edf0f5; }
+.meal-entry > strong { align-self: center; color: var(--ink); font-size: 13px; }
+.meal-entry input { min-height: 40px; }
+.meal-entry button, .board-actions button, .month-board .panel > button { min-height: 39px; padding: 9px 13px; border: 1px solid #d9d9ed; border-radius: 8px; background: #fff; color: var(--indigo); font-size: 12px; font-weight: 750; }
+.meal-entry button:hover, .board-actions button:hover, .month-board .panel > button:hover { border-color: #aaa5de; background: #f8f7ff; }
+.meal-entry button:disabled, .board-actions button:disabled { opacity: .5; }
+.board-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+.board-actions .primary { color: #fff; background: var(--indigo); border-color: var(--indigo); }
+@media (max-width: 800px) {
+  .month-board .page-heading { align-items: stretch; flex-direction: column; }
+  .month-picker { width: 100%; }
+  .member-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .meal-settings { grid-template-columns: 1fr; }
+}
+@media (max-width: 570px) {
+  .board-fields, .vacancy-fields { grid-template-columns: 1fr; }
+  .board-row { align-items: start; flex-direction: column; gap: 10px; }
+  .board-row .transaction-end { align-self: flex-start; text-align: left; }
+  .meal-entry { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .meal-entry > strong, .meal-entry button { grid-column: 1 / -1; }
+  .member-checks { grid-template-columns: 1fr 1fr; }
+}

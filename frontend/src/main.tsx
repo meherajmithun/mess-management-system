@@ -1,4 +1,21 @@
-import React from 'react';import{createRoot}from'react-dom/client';import{QueryClient,QueryClientProvider}from'@tanstack/react-query';import{BrowserRouter}from'react-router-dom';import App from './pages/App';import './locales/i18n';import './style.css';
-import {registerSW} from 'virtual:pwa-register';
-registerSW({onNeedRefresh(){if(confirm('A new version of MessLedger is ready. Update now?'))location.reload()}});
-createRoot(document.getElementById('root')!).render(<React.StrictMode><QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:1}}})}><BrowserRouter><App/></BrowserRouter></QueryClientProvider></React.StrictMode>);
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter } from 'react-router-dom';
+import { registerSW } from 'virtual:pwa-register';
+import App from './pages/App';
+import i18n from './locales/i18n';
+import './style.css';
+
+document.documentElement.lang = i18n.language;
+i18n.on('languageChanged', language => { document.documentElement.lang = language; });
+
+registerSW({ onNeedRefresh() { if (confirm(i18n.t('updateAvailable'))) location.reload(); } });
+
+createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: 1 } } })}>
+      <BrowserRouter><App /></BrowserRouter>
+    </QueryClientProvider>
+  </React.StrictMode>
+);

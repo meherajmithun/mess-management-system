@@ -1,49 +1,92 @@
 # MessLedger
 
-MessLedger is a work in progress TypeScript monorepo for a Bangladeshi bachelor mess. The current product specification is [MessLedger_Proposal_v3.pdf](MessLedger_Proposal_v3.pdf); the v2 proposal remains historical in Git. The current implementation is **not deployment ready**: see the gap list below before using it with real money.
+MessLedger is a website for a shared home or *mess*. It tracks rent, utility bills, meals, bazar shopping, and payments.
 
-## Implemented in this iteration
+> **Development version:** Some features and security checks are still unfinished. Use fictional data only. Do not use this build to settle real money or publish it online.
 
-- PostgreSQL schema and initial migration for messes, users, sessions, rooms, periods, utilities, three account ledger categories, meals, bazar assignments, advances, purchases, fund entries, statements and audit.
-- Exact integer paisa allocation, signed account/fund entries, session login with Argon2id, CSRF checks, rate limited login, role and mess scoped API routes.
-- API routes for payment submission/review, room creation/assignment, rent preview/post with exact daily proration, utility posting, meal summary/daily entry, bazar assignments, advances/returns, purchase submission/review, meal calculation confirmation and period close.
-- Responsive React shell with role-aware navigation, dashboard, payment workflow, basic record views, English/Bangla translations, PWA manifest and app-shell service worker.
-- Fictional eight-member seed, unit tests and one PostgreSQL-backed integration test.
+## Run on localhost
 
-## Critical gaps before release
+These steps are for **macOS or Linux**. Run the commands in a terminal from the MessLedger project folder.
 
-The current app does **not** satisfy the full proposal. Rent preview/post supports equal and custom per-day splits, but vacancy resolution and comprehensive join/leave validation remain. Utility member-day proration, detailed meal completeness and mode transitions, physical meal-sheet PDFs, grocery mixed funding and reimbursements, refunds and reversals, close/reopen revision flow, CSV/PDF statements, secure file uploads, invitations/password reset, advanced tables/charts, complete bilingual copy, and comprehensive E2E/security testing remain. Personal purchase liability and manager top-ups have schema concepts but incomplete services. Period closing needs additional reconciliation gates and opening snapshot logic. Do not use this build for actual financial settlement.
+### What you need
 
-The dependency audit currently reports five production dependency advisories, including Prisma tooling and i18next. These need review and remediation before deployment.
+- [Node.js](https://nodejs.org/) 22 or newer, which includes npm
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker with Compose, running on your computer
 
-## Local setup
+### First time setup
 
-Requirements: Node 22+, npm 10+, Docker Compose and PostgreSQL 16. No production credentials are bundled.
+**1. Start PostgreSQL** (the database):
 
 ```sh
 docker compose -f infra/compose.yml up -d
-cp backend/.env.example backend/.env
+```
+
+**2. Install and prepare the app:**
+
+```sh
+cp -n backend/.env.example backend/.env
 npm ci
 npm run db:generate
 npm run db:migrate
-DEMO_PASSWORD='choose-a-unique-development-password' npm run db:seed
+```
+
+`backend/.env` holds the local database settings. The example file matches the Docker database above. If you already have `backend/.env`, the `cp -n` command keeps your existing file.
+
+**3. Add fictional demo accounts:**
+
+```sh
+DEMO_PASSWORD='change-this-demo-password-123' npm run db:seed
+```
+
+Replace the example password with your own password of at least 12 characters, and remember it. The manager and demo members use this same password. Running the seed command again **does not reset** an existing account's password.
+
+**4. Start the website and API:**
+
+```sh
+set -a
+source backend/.env
+set +a
 npm run dev
 ```
 
-Open `http://localhost:5173`. The fictional manager phone is `01700000000`; fictional member phones are `01700000001` through `01700000007`. All use the `DEMO_PASSWORD` supplied during seeding. Do not expose the development database or dev server on a public network. The Vite server listens on all interfaces for local phone testing; use your machine's LAN address and trusted Wi-Fi only.
+Keep this terminal open. Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 
-`backend/.env` is loaded when the server is started with your shell environment or an environment loader. For example, from `backend`, `set -a; source .env; set +a; npm run dev`. The root `npm run dev` starts both workspaces after environment variables are loaded.
+| Sign in as | Phone number | Password |
+| --- | --- | --- |
+| Manager | `01700000000` | The password you used in step 3 |
+| Member | `01700000001` | The same password |
 
-## Checks
+The member demo also includes phone numbers `01700000002` through `01700000007`.
+
+### Next time
+
+You only need to start the database and app again. You do **not** need to reinstall packages, migrate, or seed every time.
+
+```sh
+docker compose -f infra/compose.yml up -d
+set -a
+source backend/.env
+set +a
+npm run dev
+```
+
+Press **Ctrl+C** in the app terminal to stop the app. To stop the database too, run `docker compose -f infra/compose.yml down`. Your local database data remains in its Docker volume.
+
+## If it does not open
+
+- **`docker` is not found:** Install and start Docker Desktop, then try again.
+- **Database connection error:** Check that Docker is running and `docker compose -f infra/compose.yml up -d` completed. If you use your own PostgreSQL server, put its connection URL in `backend/.env`.
+- **Website opens but cannot sign in:** Keep `npm run dev` running. Check [http://localhost:4000/api/v1/health](http://localhost:4000/api/v1/health); it should show `{"ok":true}`.
+- **Password does not work:** Use the password from the **first** successful seed of this database. Seeding again does not change it.
+- **Too many login attempts:** Wait 15 minutes before trying again.
+
+## Check the project
 
 ```sh
 npm run typecheck
 npm test
 npm run build
+npm run db:validate
 ```
 
-Set `TEST_DATABASE_URL` and `DATABASE_URL` to an isolated seeded PostgreSQL database plus `DEMO_PASSWORD` to run the backend integration test. Without `TEST_DATABASE_URL`, the integration test is skipped. Never target a production database for tests.
-
-## Production notes
-
-Serve frontend and API under the same HTTPS origin. Set `NODE_ENV=production`, a private PostgreSQL URL and allowed hosts at the reverse proxy. Apply migrations with `npx prisma migrate deploy` before starting `backend/dist/server.js`. Back up PostgreSQL with `pg_dump` and verify a `pg_restore` into a separate database. This implementation requires the critical gaps above to be closed and security reviewed before public deployment.
+Some database integration tests are skipped unless a separate test database is configured. See the [implementation checklist](docs/IMPLEMENTATION_PLAN.md) for unfinished work and the [v3 proposal](MessLedger_Proposal_v3.pdf) for the full specification.
